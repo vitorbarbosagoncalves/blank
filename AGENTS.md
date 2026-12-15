@@ -37,7 +37,7 @@ These libraries change faster than model training data. Check an API in the offi
 | Async | coroutines and `Flow` | RxJava, LiveData |
 
 - Use stable releases. An alpha or beta needs a Backlog decision first.
-- Versions live in `gradle/libs.versions.toml`. Compose versions come from the BOM.
+- Versions live in `gradle/libs.versions.toml`. Compose versions come from the BOM. The plugin in `settings.gradle.kts` keeps its own version, because Gradle can't read the catalog there.
 - The newest versions don't always work together, so build after every bump. In December 2026, Compose 1.13 needed `compileSdk` 37.1, and Hilt 2.61 failed on Kotlin 2.5.0 but worked on 2.4.21.
 - The Android Gradle plugin compiles Kotlin itself, so don't add `org.jetbrains.kotlin.android`. The `kotlin` version in the catalog sets the compiler version.
 - Ask before adding a closed-source SDK (Firebase, ML Kit, Play services) or the `INTERNET` permission.
@@ -101,10 +101,11 @@ Losing someone's notes is the worst bug this app can have.
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:testDebugUnitTest --tests "*.MyTest"
 ./gradlew :app:lintDebug
+./gradlew spotlessCheck   # Kotlin formatting; spotlessApply fixes it
 ./gradlew :app:connectedDebugAndroidTest   # needs a running device or emulator
 ```
 
-Run the build, unit tests and lint before calling a task done.
+Run `spotlessApply`, then the build, unit tests, lint and `spotlessCheck` before calling a task done. The formatting rules are in `.editorconfig`. A running Gradle daemon doesn't notice edits to that file, so check them with `./gradlew spotlessCheck --no-daemon --rerun-tasks`.
 
 - Local unit tests can't load Ink's native library, so creating a `Brush` or `Stroke` throws `UnsatisfiedLinkError`. Put those tests in `app/src/androidTest`. Keep camera maths free of Ink types so it can be tested in `app/src/test`.
 - UI tests host the stateless screen in a `ComponentActivity`, with the test rules from `androidx.compose.ui.test.junit4.v2`. The older rules are deprecated.
